@@ -13,10 +13,6 @@ npm run dev
 
 Open http://localhost:3000. Production: `npm run build` then `npm start`.
 
-## Deploy on Vercel
-
-Import this repository, select the **Next.js** preset, and deploy. The normal build command is `npm run build`; leave the output-directory setting at its default. No environment variables or external services are required. Commit `public/texts/` and `package-lock.json`: all reading data is included as small chapter assets (about 38 MB on disk), so builds do not download text sources. Routes are prerendered; chapter assets load on demand. This project has not been deployed yet.
-
 ## Collection and edition limits
 
 | Work          | Included editions                                                                                                         | Navigation                                                      |

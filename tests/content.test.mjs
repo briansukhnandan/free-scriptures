@@ -7,6 +7,7 @@ const editions = {
   gita: ["en", "sa"],
   bible: ["en", "es", "catholic", "original", "grc"],
   dhammapada: ["en", "pli"],
+  japji: ["en", "pa"],
   quran: ["en", "ar"],
   tao: ["en", "zh"],
   torah: ["en", "original"],
@@ -69,4 +70,18 @@ test("Tanzil notice preserved and source text is unchanged", () => {
       );
     }
   }
+});
+
+test("both Japji Sahib editions contain the opening, all pauris, and the closing salok", () => {
+  const sections = [
+    "Opening",
+    ...Array.from({ length: 38 }, (_, i) => `Pauri ${i + 1}`),
+    "Closing salok",
+  ];
+  for (const edition of ["en", "pa"]) {
+    assert.deepEqual(read(`japji/${edition}`)[0].chapters, sections);
+    assert.equal(read(`japji/${edition}/1-40`).title, "Closing salok");
+  }
+  assert.match(read("japji/pa/1-1").verses[0].text, /^ੴ/);
+  assert.match(read("japji/en/1-40").verses[0].text, /The air is the guru/);
 });

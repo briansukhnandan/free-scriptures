@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,6 +12,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Work, Book, Chapter, Place, placeUrl } from "@/lib/catalog";
+import { saveProgress } from "@/lib/readingProgress";
 const integer = (s: string | null) =>
   Math.max(1, Number.isSafeInteger(Number(s)) ? Number(s) : 1);
 export default function Reader({ work }: { work: Work }) {
@@ -23,12 +24,22 @@ export default function Reader({ work }: { work: Work }) {
   const book = integer(params.get("book"));
   const chapter = integer(params.get("chapter"));
   const [books, setBooks] = useState<Book[]>([]);
-  const [data, setData] = useState<Chapter | null>(null);
+  const passageKey = `${work.id}/${edition.id}/${book}-${chapter}`;
+  const [loaded, setLoaded] = useState<{ key: string; data: Chapter } | null>(
+    null,
+  );
+  const data = loaded?.key === passageKey ? loaded.data : null;
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [size, setSize] = useState(21);
   const [status, setStatus] = useState("");
   const [marked, setMarked] = useState("");
+  const passageRef = useRef<HTMLElement>(null);
+  const currentPlace = useRef<Place | null>(null);
+  const trackedScrollY = useRef(0);
+  const verseLabel = work.id === "quran" ? "Ayah" : "Verse";
+  const wholeSection = work.id === "tao" || work.id === "japji";
+  const bookName = books[book - 1]?.name;
   const navigate = (b: number, c: number, e = edition.id) => {
     router.push(`/read/${work.id}?edition=${e}&book=${b}&chapter=${c}`);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -59,10 +70,12 @@ export default function Reader({ work }: { work: Work }) {
   }, []);
   useEffect(() => {
     const ac = new AbortController();
-    setData(null);
+    setLoaded(null);
     setError("");
     setBooks([]);
     setMarked("");
+    setStatus("");
+    currentPlace.current = null;
     (async () => {
       try {
         const index = await fetch(`/texts/${work.id}/${edition.id}.json`, {
@@ -83,7 +96,7 @@ export default function Reader({ work }: { work: Work }) {
         );
         if (!r.ok) throw Error();
         const d: Chapter = await r.json();
-        setData(d);
+        setLoaded({ key: passageKey, data: d });
       } catch (e) {
         if (!ac.signal.aborted)
           setError(
@@ -92,70 +105,93 @@ export default function Reader({ work }: { work: Work }) {
       }
     })();
     return () => ac.abort();
-  }, [work.id, edition.id, book, chapter, retry]);
-  const save = (verse: string, explicit = false) => {
-    if (!data) return;
-    const p: Place = {
-      id: work.id,
-      edition: edition.id,
+  }, [work.id, edition.id, book, chapter, passageKey, retry]);
+  const save = useCallback(
+    (verse: string, explicit = false) => {
+      if (!data || !bookName) return;
+      const label = [
+        bookName !== work.title ? bookName : null,
+        data.title,
+        wholeSection ? null : `${verseLabel} ${verse}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const place: Place = {
+        id: work.id,
+        edition: edition.id,
+        book,
+        chapter,
+        verse,
+        label,
+      };
+      trackedScrollY.current = window.scrollY;
+      currentPlace.current = place;
+      try {
+        saveProgress(place);
+        if (explicit) setStatus("Place saved on this device.");
+      } catch {
+        if (explicit)
+          setStatus(
+            "Device storage is unavailable. Copy the link to keep your place.",
+          );
+      }
+      if (explicit) {
+        setMarked(verse);
+        history.replaceState(null, "", placeUrl(place));
+      }
+    },
+    [
       book,
+      bookName,
       chapter,
-      verse,
-      title: work.title,
-      label: `${books[book - 1]?.name} · ${data.title}${work.id === "tao" ? "" : ` · ${verse}`}`,
-    };
-    try {
-      localStorage.setItem("sacred-place", JSON.stringify(p));
-      if (explicit) setStatus("Place saved on this device.");
-    } catch {
-      if (explicit)
-        setStatus(
-          "Device storage is unavailable. Copy the link to keep your place.",
-        );
-    }
-    if (explicit) {
-      setMarked(verse);
-      history.replaceState(null, "", placeUrl(p));
-    }
-  };
+      data,
+      edition.id,
+      verseLabel,
+      wholeSection,
+      work.id,
+      work.title,
+    ],
+  );
+
   useEffect(() => {
-    if (!data) return;
-    const hash = location.hash.startsWith("#verse-")
-      ? location.hash.slice(7)
-      : "";
-    const target = data.verses.some((v) => v.n === hash)
-      ? hash
-      : data.verses[0].n;
-    const timer = setTimeout(() => {
-      if (location.hash)
-        document
-          .getElementById(`verse-${target}`)
-          ?.scrollIntoView({ block: "center" });
-      save(target);
-    }, 100);
-    let active = false;
-    let scrolling: ReturnType<typeof setTimeout>;
-    const enable = setTimeout(() => {
-      active = true;
-    }, 500);
+    const passage = passageRef.current;
+    if (!data || !passage) return;
+    const verses = Array.from(
+      passage.querySelectorAll<HTMLElement>("[data-verse]"),
+    );
+    const followLink = () => {
+      const target = verses.find((el) => `#${el.id}` === location.hash);
+      target?.scrollIntoView({ block: "center", behavior: "instant" });
+      save(target?.dataset.verse ?? data.verses[0].n);
+    };
+    followLink();
+
     const track = () => {
-      if (!active) return;
-      clearTimeout(scrolling);
-      scrolling = setTimeout(() => {
-        const els = Array.from(document.querySelectorAll("[data-verse]"));
-        const el = els.find((el) => el.getBoundingClientRect().bottom > 100);
-        if (el) save(el.getAttribute("data-verse") || target);
-      }, 180);
+      if (trackedScrollY.current === window.scrollY || !passage.isConnected)
+        return;
+      trackedScrollY.current = window.scrollY;
+      // Follow the text in the upper third of the screen, including on tall phones.
+      const readingLine = window.innerHeight / 3;
+      if (verses[0].getBoundingClientRect().top > readingLine) return;
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      const verse = atEnd
+        ? verses.at(-1)
+        : verses.find((el) => el.getBoundingClientRect().bottom > readingLine);
+      const number = verse?.dataset.verse;
+      if (number && number !== currentPlace.current?.verse) save(number);
     };
     window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("pagehide", track);
+    window.addEventListener("hashchange", followLink);
     return () => {
-      clearTimeout(timer);
-      clearTimeout(enable);
-      clearTimeout(scrolling);
       window.removeEventListener("scroll", track);
-    }; /* data changes with the passage */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+      window.removeEventListener("pagehide", track);
+      window.removeEventListener("hashchange", followLink);
+    };
+  }, [data, save]);
+
   const resize = (delta: number) => {
     const n = Math.max(18, Math.min(32, size + delta));
     setSize(n);
@@ -165,7 +201,12 @@ export default function Reader({ work }: { work: Work }) {
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      const place = currentPlace.current;
+      const url = place
+        ? new URL(placeUrl(place), location.origin).href
+        : location.href;
+      if (place) history.replaceState(null, "", url);
+      await navigator.clipboard.writeText(url);
       setStatus("Reading link copied.");
     } catch {
       setStatus("Copy the address from your browser to share this passage.");
@@ -234,7 +275,7 @@ export default function Reader({ work }: { work: Work }) {
           </label>
         )}
         <label>
-          {work.id === "quran" ? "Surah" : "Chapter"}
+          {work.sectionLabel ?? (work.id === "quran" ? "Surah" : "Chapter")}
           <select
             value={chapter}
             onChange={(e) => navigate(book, +e.target.value)}
@@ -253,7 +294,7 @@ export default function Reader({ work }: { work: Work }) {
           {edition.dir === "rtl" ? " · Right to left" : ""}
         </span>
         <div>
-          {data && work.id !== "tao" && (
+          {data && !wholeSection && (
             <label className="verse-jump">
               <span className="sr-only">Jump to verse</span>
               <select
@@ -316,7 +357,11 @@ export default function Reader({ work }: { work: Work }) {
         </p>
       ) : (
         <>
-          <article className="passage" style={{ fontSize: size }}>
+          <article
+            ref={passageRef}
+            className="passage"
+            style={{ fontSize: size }}
+          >
             <header>
               <p className="eyebrow">{books[book - 1]?.name}</p>
               <h2>{data.title}</h2>
@@ -330,17 +375,19 @@ export default function Reader({ work }: { work: Work }) {
                   id={`verse-${v.n}`}
                   key={v.n}
                 >
-                  <span
-                    className="verse-number"
-                    aria-label={`${work.id === "quran" ? "Ayah" : "Verse"} ${v.n}`}
-                  >
-                    {v.n}
-                  </span>
+                  {!wholeSection && (
+                    <span
+                      className="verse-number"
+                      aria-label={`${work.id === "quran" ? "Ayah" : "Verse"} ${v.n}`}
+                    >
+                      {v.n}
+                    </span>
+                  )}
                   <p>{v.text}</p>
                   <button
                     className="verse-save"
                     onClick={() => save(v.n, true)}
-                    aria-label={`Save place at ${work.id === "quran" ? "ayah" : "verse"} ${v.n}`}
+                    aria-label={`Save place at ${wholeSection ? data.title : `${verseLabel.toLowerCase()} ${v.n}`}`}
                     title="Save this place"
                   >
                     {marked === v.n ? (
@@ -377,8 +424,8 @@ export default function Reader({ work }: { work: Work }) {
             </a>
           </p>
           <p className="save-hint">
-            Your place is kept automatically on this device. Tap a bookmark
-            beside a passage to save a precise link.
+            Your place in this text is saved automatically on this device. Tap a
+            bookmark beside a passage to save a precise link.
           </p>
         </>
       )}

@@ -39,12 +39,12 @@ export default function About() {
       </p>
       <h2>Your place belongs to you</h2>
       <p>
-        The last passage you read and your text size are stored in this browser
-        using local storage. They are not sent to an account or shared across
-        devices. Clearing browser data removes them. Private browsing or blocked
-        storage may prevent saving; use “Copy link” or your browser’s bookmarks
-        instead. The library’s “Forget saved place” button removes your reading
-        position.
+        Your last passage in each text and your text size are stored in this
+        browser using local storage. They are not sent to an account or shared
+        across devices. Clearing browser data removes them. Private browsing or
+        blocked storage may prevent saving; use “Copy link” or your browser’s
+        bookmarks instead. The library’s “Forget saved place” button removes the
+        reading position for that text.
       </p>
       <p>
         Every book and chapter has a link. Tap the bookmark beside a verse to
@@ -96,7 +96,7 @@ export default function About() {
         transparently.
       </p>
       <Link className="primary" href="/">
-        Return to the library →
+        Return to the Library →
       </Link>
     </main>
   );

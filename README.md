@@ -1,6 +1,6 @@
 # Free Scriptures
 
-A warm, dark-by-default, mobile-first, equal-footing reading library built with Next.js, React, and TypeScript. Six complete works, identified editions, original-language reading, English translations, and Spanish Bible reading. No accounts, database, API keys, or runtime text-provider dependency.
+A warm, dark-by-default, mobile-first, equal-footing reading library built with Next.js, React, and TypeScript. Seven complete works, identified editions, original-language reading, English translations, and Spanish Bible reading. No accounts, database, API keys, or runtime text-provider dependency.
 
 ## Run
 
@@ -32,10 +32,10 @@ The collection is alphabetic and uses the same card treatment for all traditions
 
 - Native, accessible selectors for edition, book, chapter/surah, and verse/ayah.
 - Readable text size controls; correct RTL layout and language tags.
-- Last visible passage and text size saved in browser local storage, with graceful fallback when storage is blocked.
+- Last visible passage in each text and text size saved in browser local storage, with graceful fallback when storage is blocked.
 - Bookmark buttons add an exact verse to the URL; Copy link works across devices.
 - URLs: `/read/quran?edition=ar&book=1&chapter=2#verse-255`.
-- Only the latest place is kept. No account sync, analytics, cookies, or offline service worker.
+- One reading position per text, saved on this device.
 - Clearing browser storage removes progress; the home page also offers “Forget saved place”.
 - Google Fonts supplies optional typefaces; system fonts remain usable if unavailable.
 
@@ -61,6 +61,6 @@ python scripts/build-texts.py
 npm test
 ```
 
-Python 3 standard library only. `data/sources.json` records upstream URLs; `data/source-checksums.json` locks the downloaded content. The fetcher refuses changed content. Review upstream changes and licenses explicitly before accepting a new snapshot. `data/raw` is ignored. Do not manually edit or normalize the Qur’an Arabic: its source requires verbatim reproduction. Every Arabic chapter asset carries the Tanzil notice. Other builders remove source markup or group lines, without generating translation text.
+The main import uses the Python 3 standard library. To rebuild the Japji Sahib assets after fetching its snapshots, install Beautiful Soup 4 and run `python scripts/build-japji.py`. `data/sources.json` records upstream URLs; `data/source-checksums.json` locks the downloaded content. The fetcher refuses changed content. Review upstream changes and licenses explicitly before accepting a new snapshot. `data/raw` is ignored. Do not manually edit or normalize the Qur’an Arabic: its source requires verbatim reproduction. Every Arabic chapter asset carries the Tanzil notice. Other builders remove source markup or group lines, without generating translation text.
 
 To add a text, obtain a complete permitted edition, add chapter assets and edition metadata in `src/lib/catalog.ts`, document sources/limits, and extend coverage tests. Equal card sizes and alphabetical order should be retained.

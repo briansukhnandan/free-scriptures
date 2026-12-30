@@ -64,5 +64,7 @@
   "dhp90-99-en.json": "https://raw.githubusercontent.com/suttacentral/bilara-data/published/translation/en/sujato/sutta/kn/dhp/dhp90-99_translation-en-sujato.json",
   "dhp76-89-pli.json": "https://raw.githubusercontent.com/suttacentral/bilara-data/published/root/pli/ms/sutta/kn/dhp/dhp76-89_root-pli-ms.json",
   "tao-en.md": "https://raw.githubusercontent.com/laozdao/TaoTeChing-Research/main/text/道德经-英译.md",
-  "tao-zh.md": "https://raw.githubusercontent.com/laozdao/TaoTeChing-Research/main/text/道德经-原文.md"
+  "tao-zh.md": "https://raw.githubusercontent.com/laozdao/TaoTeChing-Research/main/text/道德经-原文.md",
+  "japji-en.html": "https://en.wikisource.org/wiki/The_Sikh_Religion/Volume_1/Japji",
+  "japji-pa.json": "https://raw.githubusercontent.com/concaption/nifkit/main/public/data/scripture/japji/gurmukhi.json"
 }

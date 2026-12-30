@@ -13,6 +13,9 @@ test("main navigation highlights the current page", async ({ page }) => {
   await expect(page).toHaveTitle("Our approach & sources · Free Scriptures");
   await expect(about).toHaveAttribute("aria-current", "page");
   await expect(about).toHaveCSS("text-decoration-line", "underline");
+  await expect(
+    page.getByRole("link", { name: "Return to the Library →", exact: true }),
+  ).toHaveCSS("text-decoration-line", "none");
   await expect(library).not.toHaveAttribute("aria-current", "page");
   await library.click();
   await expect(library).toHaveAttribute("aria-current", "page");
@@ -62,6 +65,7 @@ test("all texts open, original languages work, invalid chapters recover", async 
     ["bible", "grc"],
     ["torah", "original"],
     ["dhammapada", "pli"],
+    ["japji", "pa"],
     ["tao", "zh"],
   ]) {
     await page.goto(`/read/${id}?edition=${ed}`);
@@ -81,7 +85,7 @@ test("homepage has no overflow and can clear filters", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
-  await expect(page.locator(".book-card")).toHaveCount(6);
+  await expect(page.locator(".book-card")).toHaveCount(7);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -96,7 +100,7 @@ test("homepage has no overflow and can clear filters", async ({
     page.getByRole("heading", { name: "No texts found" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Show all texts" }).click();
-  await expect(page.locator(".book-card")).toHaveCount(6);
+  await expect(page.locator(".book-card")).toHaveCount(7);
 });
 
 test("blocked device storage does not block reading", async ({ page }) => {
@@ -128,4 +132,73 @@ test("warm dark palette is the default even with a light system preference", asy
     "rgb(30, 24, 22)",
   );
   await expect(page.locator("body")).toHaveCSS("color", "rgb(246, 234, 216)");
+});
+
+test("scrolling updates a saved verse independently in each text", async ({
+  page,
+}) => {
+  await page.goto("/read/bible");
+  const verse = page.locator("#verse-12");
+  await expect(verse).toBeVisible();
+  await verse.evaluate((element) =>
+    window.scrollBy({
+      top: element.getBoundingClientRect().top - innerHeight / 3 + 2,
+      behavior: "instant",
+    }),
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("sacred-places") ?? "[]")[0]?.verse,
+      ),
+    )
+    .toBe("12");
+  await page.goto("/read/japji?edition=pa&chapter=39");
+  await expect(page.getByRole("heading", { name: "Pauri 38" })).toBeVisible();
+  await page.getByRole("link", { name: "All texts", exact: true }).click();
+  const bible = page.getByRole("link", { name: "Continue reading Bible" });
+  const japji = page.getByRole("link", {
+    name: "Continue reading Japji Sahib",
+  });
+  await expect(bible).toHaveText(/Genesis · Chapter 1 · Verse 12/);
+  await expect(japji).toHaveText(/Pauri 38/);
+  await page
+    .getByRole("button", { name: "Forget saved place in Japji Sahib" })
+    .click();
+  await expect(japji).toHaveCount(0);
+  await page.reload();
+  await expect(japji).toHaveCount(0);
+  await bible.click();
+  await expect(page).toHaveURL(/#verse-12$/);
+  await expect(verse).toBeInViewport();
+});
+
+test("a saved place from the earlier release carries over", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "yes");
+    localStorage.setItem(
+      "sacred-place",
+      JSON.stringify({
+        id: "bible",
+        edition: "en",
+        book: 1,
+        chapter: 1,
+        verse: "14",
+        label: "Genesis · Chapter 1 · 14",
+        title: "Bible",
+      }),
+    );
+  });
+  await page.goto("/");
+  const saved = page.getByRole("link", { name: "Continue reading Bible" });
+  await expect(saved).toHaveText(/Genesis · Chapter 1 · Verse 14/);
+  await saved.click();
+  await expect(page).toHaveURL(/#verse-14$/);
+  await expect(page.locator("#verse-14")).toBeInViewport();
+  await page.getByRole("link", { name: "All texts", exact: true }).click();
+  await expect(saved).toHaveText(/Verse 14/);
 });

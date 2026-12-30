@@ -14,6 +14,7 @@ export type Work = {
   tradition: string;
   description: string;
   count: string;
+  sectionLabel?: string;
   color: string;
   editions: Edition[];
   note: string;
@@ -135,6 +136,37 @@ export const works: Work[] = [
     ],
   },
   {
+    id: "japji",
+    title: "Japji Sahib",
+    native: "ਜਪੁਜੀ ਸਾਹਿਬ",
+    tradition: "Sikhism",
+    description:
+      "The opening composition of the Guru Granth Sahib and a Sikh morning prayer.",
+    count: "38 pauris",
+    sectionLabel: "Pauri or passage",
+    color: "copper",
+    note: "Read the opening, all 38 pauris (stanzas), and the closing salok. The Gurmukhi follows the Shabad OS text of the Guru Granth Sahib, angs 1–8. The English uses Macauliffe’s historical 1909 translation.",
+    editions: [
+      {
+        id: "en",
+        name: "English · Max Arthur Macauliffe, 1909",
+        language: "English",
+        lang: "en",
+        source:
+          "https://en.wikisource.org/wiki/The_Sikh_Religion/Volume_1/Japji",
+        note: "Max Arthur Macauliffe, The Sikh Religion, vol. 1 (1909). Public-domain translation via Wikisource. Footnotes are omitted.",
+      },
+      {
+        id: "pa",
+        name: "Gurmukhi · Shabad OS",
+        language: "Gurmukhi",
+        lang: "pa-Guru",
+        source: "https://github.com/shabados/database",
+        note: "Guru Granth Sahib, angs 1–8. Public-domain Gurbani transcription from Shabad OS via Nifkit, grouped by pauri.",
+      },
+    ],
+  },
+  {
     id: "quran",
     title: "Qur’an",
     native: "القرآن",
@@ -229,7 +261,6 @@ export type Place = {
   book: number;
   chapter: number;
   verse: string;
-  title: string;
   label: string;
 };
 export const placeUrl = (p: Place) =>

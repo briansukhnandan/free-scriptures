@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Serif+Devanagari:wght@400&family=Noto+Serif+Hebrew:wght@400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Serif+Devanagari:wght@400&family=Noto+Serif+Gurmukhi:wght@400&family=Noto+Serif+Hebrew:wght@400&display=swap");
 :root {
   color-scheme: dark;
   --paper: #1e1816;
@@ -218,6 +218,10 @@ h3 {
   --binding: #754354;
   --accent: #dfa0b4;
 }
+.copper {
+  --binding: #8d4e38;
+  --accent: #e7a98d;
+}
 .spine {
   width: 49px;
   height: 197px;
@@ -279,6 +283,9 @@ h3 {
 }
 .spine-5 {
   height: 208px;
+}
+.spine-6 {
+  height: 197px;
   transform: rotate(7deg);
   transform-origin: bottom;
   margin-left: 5px;
@@ -417,7 +424,7 @@ h3 {
 .native {
   font-family:
     Georgia, "Noto Serif Devanagari", "Noto Naskh Arabic", "Noto Serif Hebrew",
-    serif;
+    "Noto Serif Gurmukhi", serif;
   color: var(--muted);
   font-size: 14px;
   align-self: flex-start;
@@ -497,36 +504,43 @@ footer {
   color: var(--ink);
 }
 .resume {
-  padding: 22px 26px;
+  padding: 20px 24px 8px;
   background: var(--soft);
   border: 1px solid #76452c;
-  display: flex;
-  align-items: center;
-  gap: 20px;
   border-radius: 5px;
   margin-bottom: 38px;
 }
-.resume .eyebrow {
-  margin: 0 0 4px;
-  font-size: 9px;
-}
 .resume h2 {
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.resume ul {
+  list-style: none;
   margin: 0;
+  padding: 0;
 }
-.resume h2 span {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--muted);
-}
-.resume > a {
+.resume li {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-left: auto;
+  border-top: 1px solid var(--line);
+}
+.resume li > a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  flex: 1;
+  min-width: 0;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+}
+.resume-location {
+  display: block;
   font-size: 12px;
-  white-space: nowrap;
+  color: var(--body-text);
+}
+.resume li > a > svg {
+  color: var(--copper);
 }
 .icon-button {
   border: none;
@@ -602,8 +616,8 @@ footer {
 }
 .reader-native {
   font-family:
-    "Noto Serif Devanagari", "Noto Naskh Arabic", "Noto Serif Hebrew", Georgia,
-    serif;
+    "Noto Serif Devanagari", "Noto Naskh Arabic", "Noto Serif Hebrew",
+    "Noto Serif Gurmukhi", Georgia, serif;
   font-size: 25px;
   color: var(--muted);
 }
@@ -622,7 +636,7 @@ footer {
 }
 .edition-note a,
 .source-credit a,
-.prose a {
+.prose a:not(.primary) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -765,6 +779,10 @@ footer {
 }
 .passage [lang="sa"] {
   font-family: "Noto Serif Devanagari", serif;
+  line-height: 2.1;
+}
+.passage [lang="pa-Guru"] {
+  font-family: "Noto Serif Gurmukhi", serif;
   line-height: 2.1;
 }
 .passage [lang="zh-Hans"] {
@@ -969,6 +987,9 @@ footer {
   .spine-5 {
     height: 156px;
   }
+  .spine-6 {
+    height: 148px;
+  }
   .spine-lines {
     width: 23px;
   }
@@ -1074,22 +1095,8 @@ footer {
     font-size: 10px;
   }
   .resume {
-    flex-wrap: wrap;
-    padding: 18px;
-    gap: 12px;
+    padding: 16px 14px 6px;
     margin-bottom: 25px;
-  }
-  .resume > div {
-    flex: 1;
-  }
-  .resume h2 span {
-    display: block;
-  }
-  .resume > a {
-    margin-left: 35px;
-  }
-  .resume .icon-button {
-    margin-left: auto;
   }
   .reader {
     padding: 20px 20px 40px;

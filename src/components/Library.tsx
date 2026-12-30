@@ -11,21 +11,21 @@ import {
   X,
 } from "lucide-react";
 import { works, Place, placeUrl, findWork } from "@/lib/catalog";
+import { forgetProgress, readProgress } from "@/lib/readingProgress";
 export default function Library() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All traditions");
-  const [saved, setSaved] = useState<Place | null>(null);
+  const [saved, setSaved] = useState<Place[]>([]);
+  const [resumeError, setResumeError] = useState("");
   useEffect(() => {
-    try {
-      const p = JSON.parse(localStorage.getItem("sacred-place") || "null");
-      if (
-        p &&
-        findWork(p.id)?.editions.some((e) => e.id === p.edition) &&
-        Number.isInteger(p.book) &&
-        Number.isInteger(p.chapter)
-      )
-        setSaved(p);
-    } catch {}
+    const refresh = () => setSaved(readProgress());
+    refresh();
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
   }, []);
   const shown = works.filter(
     (w) =>
@@ -53,7 +53,7 @@ export default function Library() {
         <div
           className="book-art"
           role="img"
-          aria-label="An illustration of six books standing together"
+          aria-label="An illustration of books standing together"
         >
           <div className="book-shelf">
             {works.map((work, i) => (
@@ -67,30 +67,44 @@ export default function Library() {
           <div className="shelf-line" />
         </div>
       </section>
-      {saved && (
-        <section className="resume" aria-label="Continue reading">
-          <Bookmark size={24} strokeWidth={1.5} />
-          <div>
-            <p className="eyebrow">YOUR PLACE IS KEPT</p>
-            <h2>
-              {saved.title} <span>· {saved.label}</span>
-            </h2>
-          </div>
-          <Link href={placeUrl(saved)}>
-            Continue reading <ArrowRight size={19} />
-          </Link>
-          <button
-            className="icon-button"
-            aria-label="Forget saved place"
-            onClick={() => {
-              try {
-                localStorage.removeItem("sacred-place");
-              } catch {}
-              setSaved(null);
-            }}
-          >
-            <X size={16} />
-          </button>
+      {saved.length > 0 && (
+        <section className="resume" aria-labelledby="resume-title">
+          <h2 id="resume-title">Continue reading</h2>
+          {resumeError && <p role="status">{resumeError}</p>}
+          <ul>
+            {saved.map((place) => {
+              const title = findWork(place.id)?.title;
+              return (
+                <li key={place.id}>
+                  <Link
+                    href={placeUrl(place)}
+                    aria-label={"Continue reading " + title}
+                  >
+                    <Bookmark size={20} strokeWidth={1.5} aria-hidden="true" />
+                    <span>
+                      <strong>{title}</strong>
+                      <span className="resume-location">{place.label}</span>
+                    </span>
+                    <ArrowRight size={19} aria-hidden="true" />
+                  </Link>
+                  <button
+                    className="icon-button"
+                    aria-label={"Forget saved place in " + title}
+                    onClick={() => {
+                      try {
+                        setSaved(forgetProgress(place.id));
+                        setResumeError("");
+                      } catch {
+                        setResumeError("Couldn’t remove this saved place.");
+                      }
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
       <section id="collection" className="collection">
@@ -99,7 +113,7 @@ export default function Library() {
             <p className="eyebrow">THE COLLECTION</p>
             <h2>Where would you like to begin?</h2>
           </div>
-          <span className="count">6 texts · Listed A–Z</span>
+          <span className="count">{works.length} texts · Listed A–Z</span>
         </div>
         <div className="library-tools">
           <label className="search">
@@ -115,45 +129,49 @@ export default function Library() {
           <label className="filter-label">
             <span className="sr-only">Filter by tradition</span>
             <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {["All traditions", ...works.map((w) => w.tradition).sort()].map(
-                (t) => (
-                  <option key={t}>{t}</option>
-                ),
-              )}
+              {[
+                "All traditions",
+                ...Array.from(new Set(works.map((w) => w.tradition))).sort(),
+              ].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
             </select>
           </label>
         </div>
         <div className="book-grid">
-          {shown.map((w, i) => (
-            <Link
-              href={`/read/${w.id}`}
-              className={`book-card ${w.color}`}
-              key={w.id}
-            >
-              <div className="card-top">
-                <span className="tradition">{w.tradition}</span>
-                <span className="catalog-number">
-                  {String(works.indexOf(w) + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="card-title">
-                <h3>{w.title}</h3>
-                <span className="native" dir="auto">
-                  {w.native}
-                </span>
-              </div>
-              <p>{w.description}</p>
-              <div className="card-languages">
-                {[...new Set(w.editions.map((e) => e.language))].join(" · ")}
-              </div>
-              <div className="card-bottom">
-                <span>{w.count}</span>
-                <span>
-                  Read <ArrowRight size={17} />
-                </span>
-              </div>
-            </Link>
-          ))}
+          {shown.map((w) => {
+            const place = saved.find((entry) => entry.id === w.id);
+            return (
+              <Link
+                href={place ? placeUrl(place) : `/read/${w.id}`}
+                className={`book-card ${w.color}`}
+                key={w.id}
+              >
+                <div className="card-top">
+                  <span className="tradition">{w.tradition}</span>
+                  <span className="catalog-number">
+                    {String(works.indexOf(w) + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="card-title">
+                  <h3>{w.title}</h3>
+                  <span className="native" dir="auto">
+                    {w.native}
+                  </span>
+                </div>
+                <p>{w.description}</p>
+                <div className="card-languages">
+                  {[...new Set(w.editions.map((e) => e.language))].join(" · ")}
+                </div>
+                <div className="card-bottom">
+                  <span>{w.count}</span>
+                  <span>
+                    {place ? "Resume" : "Read"} <ArrowRight size={17} />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
         {!shown.length && (
           <div className="empty">
@@ -191,8 +209,8 @@ export default function Library() {
           <History />
           <h3>Come back to your place</h3>
           <p>
-            Your last passage stays on this device. A reading link lets you take
-            it elsewhere.
+            Each text remembers your last passage on this device. Copy a link to
+            open that passage elsewhere.
           </p>
         </div>
       </section>

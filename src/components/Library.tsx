@@ -12,9 +12,12 @@ import {
 } from "lucide-react";
 import { works, Place, placeUrl, findWork } from "@/lib/catalog";
 import { forgetProgress, readProgress } from "@/lib/readingProgress";
+
+const allReligions = "All Religions";
+
 export default function Library() {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("All traditions");
+  const [filter, setFilter] = useState(allReligions);
   const [saved, setSaved] = useState<Place[]>([]);
   const [resumeError, setResumeError] = useState("");
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function Library() {
   }, []);
   const shown = works.filter(
     (w) =>
-      (filter === "All traditions" || w.tradition === filter) &&
+      (filter === allReligions || w.tradition === filter) &&
       `${w.title} ${w.native} ${w.tradition} ${w.id} ${w.id === "quran" ? "quran koran qur an" : ""}`
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
@@ -130,7 +133,7 @@ export default function Library() {
             <span className="sr-only">Filter by tradition</span>
             <select value={filter} onChange={(e) => setFilter(e.target.value)}>
               {[
-                "All traditions",
+                allReligions,
                 ...Array.from(new Set(works.map((w) => w.tradition))).sort(),
               ].map((t) => (
                 <option key={t}>{t}</option>
@@ -180,7 +183,7 @@ export default function Library() {
             <button
               onClick={() => {
                 setQuery("");
-                setFilter("All traditions");
+                setFilter(allReligions);
               }}
             >
               Show all texts
@@ -191,7 +194,7 @@ export default function Library() {
       <section className="principles">
         <div>
           <BookOpen />
-          <h3>Room for every tradition</h3>
+          <h3>Room for every religion</h3>
           <p>
             No rankings or recommendations. Each text has an equal place in the
             library.

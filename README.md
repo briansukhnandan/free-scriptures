@@ -20,6 +20,7 @@ Open http://localhost:3000. Production: `npm run build` then `npm start`.
 | Bhagavad Gita | Sanskrit in Devanagari; Annie Besant English (1922)                                                                       | 18 chapters, 701 verses in this edition                         |
 | Bible         | ASV English (1901), Douay–Rheims Catholic English, Reina-Valera Spanish (1909), WLC Hebrew/Aramaic, Textus Receptus Greek | Books, chapters, verses; each edition retains its own numbering |
 | Dhammapada    | Mahāsaṅgīti Pāli in Roman transliteration; Bhikkhu Sujato English                                                         | 26 chapters, 423 verses                                         |
+| Japji Sahib   | Gurmukhi from [Shabad OS](https://github.com/shabados/database) and [Max Arthur Macauliffe’s English translation (1909)](https://en.wikisource.org/wiki/The_Sikh_Religion/Volume_1/Japji) | Opening, 38 pauris, and closing salok |
 | Qur’an        | Uthmani Arabic; Pickthall English (1930)                                                                                  | 114 surahs, 6,236 ayahs                                         |
 | Tao Te Ching  | Received Classical Chinese in simplified characters; James Legge English (1891)                                           | 81 chapters                                                     |
 | Torah         | WLC Hebrew; Jewish Publication Society English (1917)                                                                     | Five books, chapters, verses                                    |
@@ -30,7 +31,7 @@ The collection is alphabetic and uses the same card treatment for all traditions
 
 ## Reading and privacy
 
-- Native, accessible selectors for edition, book, chapter/surah, and verse/ayah.
+- Native, accessible selectors for edition, book, chapter, surah, pauri, verse, and ayah, as applicable to each text.
 - Readable text size controls; correct RTL layout and language tags.
 - Last visible passage in each text and text size saved in browser local storage, with graceful fallback when storage is blocked.
 - Bookmark buttons add an exact verse to the URL; Copy link works across devices.
@@ -53,14 +54,15 @@ To use an installed browser instead: `CHROME_PATH=/usr/bin/google-chrome npm run
 
 ## Text import
 
-The checked-in `public/texts` data is sufficient to run and deploy. To recreate it:
+The checked-in `public/texts` data is sufficient to run and deploy. To rebuild all editions, install Beautiful Soup 4 in your Python environment for the Japji Sahib import. Then run the following commands.
 
 ```sh
 python scripts/fetch-texts.py
 python scripts/build-texts.py
+python scripts/build-japji.py
 npm test
 ```
 
-The main import uses the Python 3 standard library. To rebuild the Japji Sahib assets after fetching its snapshots, install Beautiful Soup 4 and run `python scripts/build-japji.py`. `data/sources.json` records upstream URLs; `data/source-checksums.json` locks the downloaded content. The fetcher refuses changed content. Review upstream changes and licenses explicitly before accepting a new snapshot. `data/raw` is ignored. Do not manually edit or normalize the Qur’an Arabic: its source requires verbatim reproduction. Every Arabic chapter asset carries the Tanzil notice. Other builders remove source markup or group lines, without generating translation text.
+The main import uses the Python 3 standard library. `data/sources.json` records upstream URLs; `data/source-checksums.json` locks the downloaded content. The fetcher refuses changed content. Review upstream changes and licenses explicitly before accepting a new snapshot. `data/raw` is ignored. Do not manually edit or normalize the Qur’an Arabic: its source requires verbatim reproduction. Every Arabic chapter asset carries the Tanzil notice. Other builders remove source markup or group lines, without generating translation text.
 
 To add a text, obtain a complete permitted edition, add chapter assets and edition metadata in `src/lib/catalog.ts`, document sources/limits, and extend coverage tests. Equal card sizes and alphabetical order should be retained.

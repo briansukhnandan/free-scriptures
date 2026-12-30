@@ -47,7 +47,7 @@ export default function Library() {
             through <em>generations.</em>
           </h1>
           <p className="intro">
-            Sacred Texts: free &amp; available for all. No account needed.
+            Religious Texts: free &amp; available for all. No account needed.
           </p>
           <a href="#collection" className="primary">
             Find a text <ArrowRight size={18} />

@@ -59,8 +59,8 @@ export default function Library() {
           aria-label="An illustration of books standing together"
         >
           <div className="book-shelf">
-            {works.map((work, i) => (
-              <div className={`spine spine-${i} ${work.color}`} key={work.id}>
+            {works.map((work) => (
+              <div className={`spine ${work.color}`} key={work.id}>
                 <span className="spine-lines" />
                 <span className="spine-title">{work.title}</span>
                 <span className="spine-mark">✦</span>

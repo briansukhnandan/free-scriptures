@@ -257,38 +257,30 @@ h3 {
   height: 5px;
   border-top: 1px solid #fff6;
   border-bottom: 1px solid #fff6;
-  width: 30px;
+  width: min(65%, 30px);
 }
 .spine-mark {
   font-size: 10px;
   color: #f4e7c8aa;
 }
-.spine-0 {
+.spine:nth-child(3n + 1) {
   height: 191px;
-  transform: rotate(-8deg);
-  margin-right: 6px;
-  transform-origin: bottom;
 }
-.spine-1 {
+.spine:nth-child(3n + 2) {
   height: 217px;
 }
-.spine-2 {
+.spine:nth-child(3n) {
   height: 181px;
 }
-.spine-3 {
-  height: 205px;
-}
-.spine-4 {
-  height: 188px;
-}
-.spine-5 {
-  height: 208px;
-}
-.spine-6 {
-  height: 197px;
-  transform: rotate(7deg);
+.spine:first-child {
+  transform: rotate(-5deg);
   transform-origin: bottom;
-  margin-left: 5px;
+  margin-right: 3px;
+}
+.spine:last-child {
+  transform: rotate(5deg);
+  transform-origin: bottom;
+  margin-left: 3px;
 }
 .shelf-line {
   height: 8px;
@@ -958,7 +950,7 @@ footer {
   }
   .book-shelf {
     height: 173px;
-    gap: 7px;
+    gap: 3px;
     transform-origin: bottom;
   }
   .spine {
@@ -969,29 +961,14 @@ footer {
   .spine-title {
     font-size: 11px;
   }
-  .spine-0 {
-    height: 138px;
+  .spine:nth-child(3n + 1) {
+    height: 145px;
   }
-  .spine-1 {
+  .spine:nth-child(3n + 2) {
     height: 164px;
   }
-  .spine-2 {
+  .spine:nth-child(3n) {
     height: 132px;
-  }
-  .spine-3 {
-    height: 153px;
-  }
-  .spine-4 {
-    height: 140px;
-  }
-  .spine-5 {
-    height: 156px;
-  }
-  .spine-6 {
-    height: 148px;
-  }
-  .spine-lines {
-    width: 23px;
   }
   .collection {
     padding-top: 28px;

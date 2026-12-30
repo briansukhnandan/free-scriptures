@@ -7,7 +7,11 @@ const editions = {
   gita: ["en", "sa"],
   bible: ["en", "es", "catholic", "original", "grc"],
   dhammapada: ["en", "pli"],
+  gathas: ["en", "ae"],
+  "heart-sutra": ["en", "sa"],
+  "isha-upanishad": ["en", "sa"],
   japji: ["en", "pa"],
+  "kena-upanishad": ["en", "sa"],
   quran: ["en", "ar"],
   tao: ["en", "zh"],
   torah: ["en", "original"],
@@ -84,4 +88,44 @@ test("both Japji Sahib editions contain the opening, all pauris, and the closing
   }
   assert.match(read("japji/pa/1-1").verses[0].text, /^ੴ/);
   assert.match(read("japji/en/1-40").verses[0].text, /The air is the guru/);
+});
+
+test("new editions retain their source divisions and required attributions", () => {
+  const hymnNumbers = [
+    [28, 29, 30, 31, 32, 33, 34],
+    [43, 44, 45, 46],
+    [47, 48, 49, 50],
+    [51],
+    [53],
+  ];
+  for (const ed of ["en", "ae"]) {
+    const hymns = read(`gathas/${ed}`);
+    assert.deepEqual(
+      hymns.map((h) => h.chapters),
+      hymnNumbers.map((numbers) => numbers.map((n) => `Yasna ${n}`)),
+    );
+    const total = hymns.flatMap((h, book) =>
+      h.chapters.flatMap(
+        (_, ch) => read(`gathas/${ed}/${book + 1}-${ch + 1}`).verses,
+      ),
+    ).length;
+    assert.equal(total, 238);
+  }
+  assert.match(read("gathas/ae/1-1").notice, /CC BY-SA 4.0/);
+  assert.match(read("gathas/en/1-1").verses[0].text, /^With venerating/);
+  for (const ed of ["en", "sa"]) {
+    assert.deepEqual(read(`heart-sutra/${ed}`)[0].chapters, [
+      "Short recension",
+    ]);
+    assert.equal(read(`isha-upanishad/${ed}/1-1`).verses.length, 18);
+    assert.deepEqual(
+      read(`kena-upanishad/${ed}`)[0].chapters.map(
+        (_, i) => read(`kena-upanishad/${ed}/1-${i + 1}`).verses.length,
+      ),
+      [9, 5, 12, 9],
+    );
+    assert.match(read(`heart-sutra/${ed}/1-1`).notice, /CC BY-SA 3.0/);
+  }
+  assert.match(read("heart-sutra/sa/1-1").verses[0].text, /Bodhi, svāhā/);
+  assert.match(read("isha-upanishad/sa/1-1").notice, /CC BY-SA 4.0/);
 });

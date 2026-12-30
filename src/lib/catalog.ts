@@ -15,6 +15,9 @@ export type Work = {
   description: string;
   count: string;
   sectionLabel?: string;
+  bookLabel?: string;
+  verseLabel?: string;
+  wholeSection?: boolean;
   color: string;
   editions: Edition[];
   note: string;
@@ -29,6 +32,10 @@ const hebrew: Edition = {
   source: bibleSource,
   note: "Westminster Leningrad Codex. Public-domain text; preserved Hebrew and Aramaic, not an autograph manuscript.",
 };
+const heartSource =
+  "https://ancient-buddhist-texts.net/Texts-and-Translations/Short-Pieces-in-Sanskrit/Prajnaparamita-Hrdaya.htm";
+const upanishadsEnglish =
+  "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_1/";
 export const works: Work[] = [
   {
     id: "gita",
@@ -136,6 +143,99 @@ export const works: Work[] = [
     ],
   },
   {
+    id: "gathas",
+    title: "Gathas",
+    native: "Gāthās",
+    tradition: "Zoroastrianism",
+    description:
+      "Five groups of hymns traditionally attributed to Zarathushtra, preserved in the Yasna.",
+    count: "5 Gathas · 17 Yasna chapters",
+    color: "ochre",
+    bookLabel: "Gatha",
+    sectionLabel: "Yasna chapter",
+    verseLabel: "Stanza",
+    note: "Includes Yasna 28–34, 43–51, and 53, grouped into the five Gathas. Old Avestan is shown in Roman transliteration. Both editions follow the same 238-stanza numbering. Yasna 28 excludes the liturgical preface that Mills numbers as his first stanza.",
+    editions: [
+      {
+        id: "en",
+        name: "English · L. H. Mills, 1887",
+        language: "English",
+        lang: "en",
+        source: "https://archive.org/details/zendavesta03darm",
+        note: "Lawrence Heyworth Mills, The Zend-Avesta, Part III (1887), via the Internet Sacred Text Archive transcription. Public-domain translation. Commentary and footnotes are omitted.",
+      },
+      {
+        id: "ae",
+        name: "Old Avestan · Roman transliteration",
+        language: "Old Avestan",
+        lang: "ae-Latn",
+        source: "https://wikisource.org/wiki/Avesta/Yasna",
+        note: "Multilingual Wikisource transcription, CC BY-SA 4.0. Presents the numbered Gathic stanzas and omits apparatus keys and repeated recitations.",
+      },
+    ],
+  },
+  {
+    id: "heart-sutra",
+    title: "Heart Sutra",
+    native: "प्रज्ञापारमिताहृदयम्",
+    tradition: "Buddhism",
+    description:
+      "A short Mahāyāna Buddhist teaching on emptiness and the perfection of wisdom.",
+    count: "Short recension",
+    color: "plum",
+    wholeSection: true,
+    note: "The short Sanskrit recension includes the opening homage, mantra, and closing line. The Sanskrit is presented in Roman transliteration. Other traditions use Chinese, Tibetan, or longer recensions.",
+    editions: [
+      {
+        id: "en",
+        name: "English · Ānandajoti Bhikkhu",
+        language: "English",
+        lang: "en",
+        source: heartSource,
+        note: "Translation by Ānandajoti Bhikkhu from Ancient Buddhist Texts, CC BY-SA 3.0. The interlinear source is separated into two reading editions.",
+      },
+      {
+        id: "sa",
+        name: "Sanskrit · Roman transliteration",
+        language: "Sanskrit",
+        lang: "sa-Latn",
+        source: heartSource,
+        note: "Edward Conze’s Sanskrit text with Ānandajoti Bhikkhu’s adjustments, as presented by Ancient Buddhist Texts under CC BY-SA 3.0.",
+      },
+    ],
+  },
+  {
+    id: "isha-upanishad",
+    title: "Isha Upanishad",
+    native: "ईशोपनिषत्",
+    tradition: "Hinduism",
+    description:
+      "Eighteen mantras on the Self, action, and knowledge at the close of the Vājasaneyi Saṃhitā.",
+    count: "18 mantras",
+    color: "copper",
+    sectionLabel: "Reading",
+    verseLabel: "Mantra",
+    note: "The Sanskrit follows the Kāṇva recension of the Vājasaneyi Saṃhitā, chapter 40. Max Müller’s 1879 English edition calls it the Vâgasaneyi-samhitâ-upanishad. Text and readings can differ across recensions.",
+    editions: [
+      {
+        id: "en",
+        name: "English · Max Müller, 1879",
+        language: "English",
+        lang: "en",
+        source: upanishadsEnglish + "V%C3%A2gasaneyi-samhit%C3%A2-upanishad",
+        note: "Max Müller, The Upanishads, Part I (1879), public-domain translation via Wikisource. Only the numbered text is included.",
+      },
+      {
+        id: "sa",
+        name: "Sanskrit · Kāṇva recension",
+        language: "Sanskrit",
+        lang: "sa",
+        source: "https://sa.wikisource.org/wiki/ईशोपनिषत्",
+        note: "Kāṇva recension in Devanagari from Sanskrit Wikisource, CC BY-SA 4.0. The numbered mantras are included.",
+      },
+    ],
+  },
+  {
     id: "japji",
     title: "Japji Sahib",
     native: "ਜਪੁਜੀ ਸਾਹਿਬ",
@@ -144,6 +244,7 @@ export const works: Work[] = [
       "The opening composition of the Guru Granth Sahib and a Sikh morning prayer.",
     count: "38 pauris",
     sectionLabel: "Pauri or passage",
+    wholeSection: true,
     color: "copper",
     note: "Read the opening, all 38 pauris (stanzas), and the closing salok. The Gurmukhi follows the Shabad OS text of the Guru Granth Sahib, angs 1–8. The English uses Macauliffe’s historical 1909 translation.",
     editions: [
@@ -163,6 +264,38 @@ export const works: Work[] = [
         lang: "pa-Guru",
         source: "https://github.com/shabados/database",
         note: "Guru Granth Sahib, angs 1–8. Public-domain Gurbani transcription from Shabad OS via Nifkit, grouped by pauri.",
+      },
+    ],
+  },
+  {
+    id: "kena-upanishad",
+    title: "Kena Upanishad",
+    native: "केनोपनिषत्",
+    tradition: "Hinduism",
+    description:
+      "An inquiry into what gives the mind and senses their power, followed by a story about the gods and Brahman.",
+    count: "4 khaṇḍas",
+    color: "walnut",
+    sectionLabel: "Khaṇḍa",
+    verseLabel: "Passage",
+    note: "The four khaṇḍas contain 35 numbered passages in these editions. The Sanskrit verses are in Devanagari. The English is Max Müller’s 1879 Talavakâra-upanishad translation.",
+    editions: [
+      {
+        id: "en",
+        name: "English · Max Müller, 1879",
+        language: "English",
+        lang: "en",
+        source: upanishadsEnglish + "Talavak%C3%A2ra-upanishad",
+        note: "Max Müller, The Upanishads, Part I (1879), public-domain translation via Wikisource. Only numbered passages are included.",
+      },
+      {
+        id: "sa",
+        name: "Sanskrit · Devanagari",
+        language: "Sanskrit",
+        lang: "sa",
+        source:
+          "https://moderntranslationproject.com/upanishads/kena/sanskrit/",
+        note: "Public-domain Sanskrit passages from the Limaye and Vadekar text as transcribed by the Modern Translation Project. Commentary and modern translations are excluded.",
       },
     ],
   },
@@ -204,6 +337,7 @@ export const works: Work[] = [
     description:
       "Eighty-one short chapters on the Tao, virtue, and living in harmony.",
     count: "81 chapters",
+    wholeSection: true,
     color: "maple",
     note: "The received Chinese text attributed to Laozi, in simplified Chinese characters. James Legge’s 1891 English translation. Historical editions and interpretations differ.",
     editions: [

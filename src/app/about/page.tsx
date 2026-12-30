@@ -54,6 +54,10 @@ export default function About() {
         fonts as a fallback.
       </p>
       <h2>Texts and sources</h2>
+      <p>
+        The collection includes {works.length} works. The entries below identify
+        where each edition comes from and which parts it contains.
+      </p>
       {works.map((w) => (
         <section className="source-block" key={w.id}>
           <h3>
@@ -70,6 +74,18 @@ export default function About() {
         </section>
       ))}
       <h2>Transcription and reuse</h2>
+      <p>
+        The Heart Sutra editions from Ancient Buddhist Texts are shared under{" "}
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/">
+          CC BY-SA 3.0
+        </a>
+        . The Old Avestan Gathas and Sanskrit Isha Upanishad transcriptions from
+        Wikisource are shared under{" "}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+          CC BY-SA 4.0
+        </a>
+        .
+      </p>
       <p>
         The underlying historical editions are public domain or openly licensed
         as identified above. Digital transcriptions can contain errors; this

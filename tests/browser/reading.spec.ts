@@ -65,6 +65,10 @@ test("all texts open, original languages work, invalid chapters recover", async 
     ["bible", "grc"],
     ["torah", "original"],
     ["dhammapada", "pli"],
+    ["gathas", "ae"],
+    ["heart-sutra", "sa"],
+    ["isha-upanishad", "sa"],
+    ["kena-upanishad", "sa"],
     ["japji", "pa"],
     ["tao", "zh"],
   ]) {
@@ -85,7 +89,7 @@ test("homepage has no overflow and can clear filters", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
-  await expect(page.locator(".book-card")).toHaveCount(7);
+  await expect(page.locator(".book-card")).toHaveCount(11);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -100,7 +104,7 @@ test("homepage has no overflow and can clear filters", async ({
     page.getByRole("heading", { name: "No texts found" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Show all texts" }).click();
-  await expect(page.locator(".book-card")).toHaveCount(7);
+  await expect(page.locator(".book-card")).toHaveCount(11);
 });
 
 test("blocked device storage does not block reading", async ({ page }) => {
@@ -201,4 +205,31 @@ test("a saved place from the earlier release carries over", async ({
   await expect(page.locator("#verse-14")).toBeInViewport();
   await page.getByRole("link", { name: "All texts", exact: true }).click();
   await expect(saved).toHaveText(/Verse 14/);
+});
+
+test("new works have source entries and the Gathas keep Yasna chapter numbers", async ({
+  page,
+}) => {
+  await page.goto("/about");
+  for (const id of [
+    "heart-sutra",
+    "isha-upanishad",
+    "kena-upanishad",
+    "gathas",
+  ]) {
+    const source = page
+      .locator(".source-block")
+      .filter({ has: page.locator(`a[href="/read/${id}"]`) });
+    await expect(source.locator("li a")).toHaveCount(2);
+  }
+  await page.goto("/read/gathas");
+  await page
+    .getByRole("combobox", { name: "Gatha", exact: true })
+    .selectOption({ label: "Vahishtoishti Gatha" });
+  await expect(page.getByRole("heading", { name: "Yasna 53" })).toBeVisible();
+  await expect(page.locator(".verse")).toHaveCount(9);
+  await page.getByLabel("Language & edition").selectOption("ae");
+  await expect(page.locator('.passage [lang="ae-Latn"] .verse')).toHaveCount(9);
+  await page.getByLabel("Jump to stanza").selectOption("9");
+  await expect(page).toHaveURL(/#verse-9$/);
 });

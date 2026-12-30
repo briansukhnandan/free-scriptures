@@ -37,8 +37,9 @@ export default function Reader({ work }: { work: Work }) {
   const passageRef = useRef<HTMLElement>(null);
   const currentPlace = useRef<Place | null>(null);
   const trackedScrollY = useRef(0);
-  const verseLabel = work.id === "quran" ? "Ayah" : "Verse";
-  const wholeSection = work.id === "tao" || work.id === "japji";
+  const verseLabel =
+    work.verseLabel ?? (work.id === "quran" ? "Ayah" : "Verse");
+  const wholeSection = work.wholeSection;
   const bookName = books[book - 1]?.name;
   const navigate = (b: number, c: number, e = edition.id) => {
     router.push(`/read/${work.id}?edition=${e}&book=${b}&chapter=${c}`);
@@ -264,7 +265,7 @@ export default function Reader({ work }: { work: Work }) {
         </label>
         {books.length > 1 && (
           <label>
-            Book
+            {work.bookLabel ?? "Book"}
             <select value={book} onChange={(e) => navigate(+e.target.value, 1)}>
               {books.map((b, i) => (
                 <option value={i + 1} key={i}>
@@ -274,19 +275,21 @@ export default function Reader({ work }: { work: Work }) {
             </select>
           </label>
         )}
-        <label>
-          {work.sectionLabel ?? (work.id === "quran" ? "Surah" : "Chapter")}
-          <select
-            value={chapter}
-            onChange={(e) => navigate(book, +e.target.value)}
-          >
-            {books[book - 1]?.chapters.map((c, i) => (
-              <option value={i + 1} key={i}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!!books[book - 1] && books[book - 1].chapters.length > 1 && (
+          <label>
+            {work.sectionLabel ?? (work.id === "quran" ? "Surah" : "Chapter")}
+            <select
+              value={chapter}
+              onChange={(e) => navigate(book, +e.target.value)}
+            >
+              {books[book - 1]?.chapters.map((c, i) => (
+                <option value={i + 1} key={i}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </section>
       <div className="reading-tools">
         <span>
@@ -296,9 +299,11 @@ export default function Reader({ work }: { work: Work }) {
         <div>
           {data && !wholeSection && (
             <label className="verse-jump">
-              <span className="sr-only">Jump to verse</span>
+              <span className="sr-only">
+                Jump to {work.verseLabel?.toLowerCase() ?? "verse"}
+              </span>
               <select
-                aria-label="Jump to verse"
+                aria-label={`Jump to ${work.verseLabel?.toLowerCase() ?? "verse"}`}
                 value=""
                 onChange={(e) => {
                   const n = e.target.value;
@@ -309,7 +314,7 @@ export default function Reader({ work }: { work: Work }) {
                 }}
               >
                 <option value="" disabled>
-                  {work.id === "quran" ? "Ayah" : "Verse"}
+                  {verseLabel}
                 </option>
                 {data.verses.map((v) => (
                   <option key={v.n} value={v.n}>
@@ -378,7 +383,7 @@ export default function Reader({ work }: { work: Work }) {
                   {!wholeSection && (
                     <span
                       className="verse-number"
-                      aria-label={`${work.id === "quran" ? "Ayah" : "Verse"} ${v.n}`}
+                      aria-label={`${verseLabel} ${v.n}`}
                     >
                       {v.n}
                     </span>
@@ -400,23 +405,25 @@ export default function Reader({ work }: { work: Work }) {
               ))}
             </div>
           </article>
-          <nav className="chapter-nav" aria-label="Passage navigation">
-            <button
-              disabled={!prev}
-              onClick={() => prev && navigate(prev[0], prev[1])}
-            >
-              <ArrowLeft size={18} /> Previous
-            </button>
-            <span>
-              {chapter} of {books[book - 1]?.chapters.length}
-            </span>
-            <button
-              disabled={!next}
-              onClick={() => next && navigate(next[0], next[1])}
-            >
-              Next <ArrowRight size={18} />
-            </button>
-          </nav>
+          {(prev || next) && (
+            <nav className="chapter-nav" aria-label="Passage navigation">
+              <button
+                disabled={!prev}
+                onClick={() => prev && navigate(prev[0], prev[1])}
+              >
+                <ArrowLeft size={18} /> Previous
+              </button>
+              <span>
+                {chapter} of {books[book - 1]?.chapters.length}
+              </span>
+              <button
+                disabled={!next}
+                onClick={() => next && navigate(next[0], next[1])}
+              >
+                Next <ArrowRight size={18} />
+              </button>
+            </nav>
+          )}
           <p className="source-credit">
             {edition.note}{" "}
             <a href={edition.source} target="_blank" rel="noreferrer">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
+import { Analytics } from "@vercel/analytics/next";
 import MainNav from "@/components/MainNav";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </span>
           <Link href="/about">Our approach & sources ↗</Link>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

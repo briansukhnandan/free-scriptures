@@ -36,7 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </span>
           <Link href="/about">Our approach & sources ↗</Link>
         </footer>
-        <Analytics />
+        {process.env.VERCEL_ENV === "production" && <Analytics />}
       </body>
     </html>
   );

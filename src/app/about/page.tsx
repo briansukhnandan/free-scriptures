@@ -53,6 +53,14 @@ export default function About() {
         offline application. Fonts may load from Google Fonts, with local system
         fonts as a fallback.
       </p>
+      <h2>Site analytics</h2>
+      <p>
+        On the live site, we use Vercel Web Analytics to count page visits,
+        including which text pages are opened.{" "}
+        <a href="https://vercel.com/docs/analytics/privacy-policy">
+          Learn what Vercel collects ↗
+        </a>
+      </p>
       <h2>Texts and sources</h2>
       {works.map((w) => (
         <section className="source-block" key={w.id}>
